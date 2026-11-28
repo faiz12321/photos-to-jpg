@@ -81,11 +81,37 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: PhotosToJPG-windows
+      - name: Assemble the complete corresponding source archive
+        run: |
+          set -euo pipefail
+          SRC_ZIP="PhotosToJPG-source-${{ github.event.inputs.version }}.zip"
+          mkdir -p ccs/photos-to-jpg ccs/sources
+          tar --exclude=./.git --exclude=./ccs --exclude='*/__pycache__' --exclude='*/.pytest_cache' --exclude='*/tmp-tests' -cf - . | tar -xf - -C ccs/photos-to-jpg
+          cp LICENSE THIRD-PARTY.md sources.txt ccs/
+          grep -v '^#' sources.txt | grep -v '^$' > /tmp/sourcelist
+          while IFS='|' read -r file sha url lic what; do
+            file="$(echo "$file" | xargs)"; sha="$(echo "$sha" | xargs)"; url="$(echo "$url" | xargs)"
+            curl -fL --retry 3 -sS -o "ccs/sources/$file" "$url"
+            echo "$sha  ccs/sources/$file" | sha256sum -c -
+          done < /tmp/sourcelist
+          {
+            echo "# Complete corresponding source - Photos to JPG ${{ github.event.inputs.version }}"
+            echo
+            echo "This archive is the complete corresponding source of the exact Windows build in"
+            echo "this release (GPL v3 section 6(d)):"
+            echo
+            echo "- photos-to-jpg/ - this repository at the release tag."
+            echo "- sources/ - the exact, checksum-verified source archives of every dependency in"
+            echo "  the exe, listed with URLs, SHA-256 sums and licenses in sources.txt."
+            echo "- LICENSE (GPL-3.0-or-later) and THIRD-PARTY.md (versions, licenses, notices)."
+          } > ccs/SOURCES.md
+          cd ccs && zip -qr "../$SRC_ZIP" photos-to-jpg sources SOURCES.md LICENSE THIRD-PARTY.md sources.txt && cd ..
+          ls -la "$SRC_ZIP"
       - name: Tag and release
         run: |
           TAG="${{ github.event.inputs.version }}"
           git tag "$TAG"
           git push origin "$TAG"
-          gh release create "$TAG" --title "Photos to JPG $TAG" --notes "First public release. Prototype: the Windows app is unsigned, so SmartScreen may warn on first run - see the Limits section in README. PhotosToJPG-windows.zip contains the exe, README, licenses and a SHA256 checksum." PhotosToJPG-windows.zip
+          gh release create "$TAG" --title "Photos to JPG $TAG" --notes "First public release. Prototype: the Windows app is unsigned, so SmartScreen may warn on first run - see the Limits section in README. PhotosToJPG-windows.zip contains the exe, README, licenses and a SHA256 checksum. PhotosToJPG-source-$TAG.zip is the complete corresponding source of this exact build (Photos to JPG itself plus every bundled library), as GPL v3 requires." PhotosToJPG-windows.zip "PhotosToJPG-source-$TAG.zip"
         env:
           GH_TOKEN: ${{ github.token }}
