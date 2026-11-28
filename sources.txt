@@ -1,0 +1,11 @@
+# Complete corresponding source of the exact shipped Windows build.
+# The release workflow downloads these exact archives, verifies each SHA-256,
+# and attaches them (with this repository at the release tag) to the release
+# as PhotosToJPG-source-<version>.zip, next to the Windows zip.
+# Format: filename | sha256 | url | license | what it is
+pillow-13.0.0.tar.gz | cdcd1ba258178f7356d74170c9a81ba4eab6a5d55748bc402a5a2a6fe6be3510 | https://files.pythonhosted.org/packages/ce/a4/9cc30690a394a8305e8be4c9036aa16d0dfddadd09079860b582f562496d/pillow-13.0.0.tar.gz | MIT-CMU | Pillow 13.0.0 source (image reading/writing)
+pillow_heif-1.9.0.tar.gz | 8a13d15106c9dbbd66a65966edee2ee0de3950c18dc3ea42912442cda803ea4c | https://files.pythonhosted.org/packages/46/b8/bef426073bdb089d30e053bcc6b2800d2be756ff2cf93eea34fa68bc92f0/pillow_heif-1.9.0.tar.gz | BSD-3-Clause | pillow-heif 1.9.0 source (HEIC bridge, incl. its build script for the libraries below)
+pyinstaller-6.22.3.tar.gz | 05eb2f5615503e72939a7224d68b4aff572c6b0438ee4a17d0a4b481f399362d | https://files.pythonhosted.org/packages/63/41/f90302845945abd4ed647933ff5ee7c6ac93983187be67f897b6cb613331/pyinstaller-6.22.3.tar.gz | GPL-2.0-or-later with bootloader exception | PyInstaller 6.22.3 source (packs the exe)
+libheif-1.23.7.tar.gz | f7483e818503ea6224c8863e4a56ac02c7089021a98472c811c12aa19faf2475 | https://github.com/strukturag/libheif/releases/download/v1.23.7/libheif-1.23.7.tar.gz | LGPL-3.0 | libheif 1.23.7 source (HEIC container codec, bundled DLL)
+libde265-1.1.3.tar.gz | 554228bd17788c99a7e63b37ab5634722190e6e2bf60c1dcb01cef328e133905 | https://github.com/strukturag/libde265/releases/download/v1.1.3/libde265-1.1.3.tar.gz | LGPL-3.0-or-later | libde265 1.1.3 source (HEIC video decoder, bundled DLL)
+x265_4.3.tar.gz | 83c53e4c8bbb8f1e33ed59e10a7d621d1d7801ca853910c3eb41f038b8ffb121 | https://github.com/Multicorewareinc/x265/releases/download/4.3/x265_4.3.tar.gz | GPL-2.0-or-later | x265 4.3 source (HEIC video encoder, bundled DLL)
