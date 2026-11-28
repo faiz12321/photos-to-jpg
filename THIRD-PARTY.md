@@ -39,8 +39,13 @@ GCC runtime exception covers the MinGW-w64 runtime DLLs.
 
 ## Getting the corresponding source
 
-Photos to JPG's own source is this repository. The exact library sources are
-linked per version in the table above. The codec libraries are linked
+Photos to JPG's own source is this repository. Every release attaches the
+**complete corresponding source of the exact shipped build** as
+`PhotosToJPG-source-<version>.zip`, next to the Windows zip on the same
+release page (GPL v3 section 6(d)). That archive contains this repository
+at the release tag plus the exact source archives of the libraries above -
+each downloaded from its official release location and verified against a
+pinned SHA-256, all listed in `sources.txt`. The codec libraries are linked
 as ordinary DLLs, not merged statically into Photos to JPG's own code, and
 their license texts ship in the zip next to the exe, as their licenses
 require.
