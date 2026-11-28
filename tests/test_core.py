@@ -1,4 +1,4 @@
-"""HeicPal core tests: conversion correctness and the safety rules.
+"""Photos to JPG core tests: conversion correctness and the safety rules.
 
 Fixtures are real HEIC files written by pillow-heif, so decode and
 encode share no shortcuts with the code under test beyond the library
@@ -18,9 +18,9 @@ from PIL import Image
 
 pillow_heif.register_heif_opener()
 
-from heicpal import core
+from photostojpg import core
 
-TEST_TMP = os.environ.get("HEICPAL_TEST_TMP")
+TEST_TMP = os.environ.get("PHOTOSTOJPG_TEST_TMP")
 
 
 def make_heic(path, size=(24, 16), color=(200, 100, 50), exif=None):
@@ -45,7 +45,7 @@ def exif_with(orientation=None, date=None):
 class Base(unittest.TestCase):
     def setUp(self):
         self.base = os.path.realpath(tempfile.mkdtemp(
-            prefix="heicpal-test", dir=TEST_TMP))
+            prefix="photostojpg-test", dir=TEST_TMP))
 
     def tearDown(self):
         shutil.rmtree(self.base, True)
@@ -63,7 +63,7 @@ class ScanTests(Base):
         res = core.scan([self.base])
         self.assertEqual(len(res.files), 3)
         self.assertEqual(res.output_dirs,
-                         [os.path.join(self.base, "HeicPal JPGs")])
+                         [os.path.join(self.base, "JPG copies")])
 
     def test_nested_folders_found_once_with_overlapping_roots(self):
         sub = self.p("sub")
@@ -117,7 +117,7 @@ class ConvertTests(Base):
         out = core.convert(core.scan([self.base]))
         self.assertEqual(len(out["converted"]), 1)
         dst = out["converted"][0]
-        self.assertTrue(dst.endswith(os.path.join("HeicPal JPGs",
+        self.assertTrue(dst.endswith(os.path.join("JPG copies",
                                                   "photo.jpg")))
         with Image.open(dst) as j:
             self.assertEqual(j.format, "JPEG")
@@ -151,7 +151,7 @@ class ConvertTests(Base):
 
     def test_never_overwrites_existing(self):
         make_heic(self.p("photo.heic"))
-        outdir = self.p("HeicPal JPGs")
+        outdir = self.p("JPG copies")
         os.makedirs(outdir)
         keep = os.path.join(outdir, "photo.jpg")
         with open(keep, "w") as f:
@@ -193,18 +193,18 @@ class ConvertTests(Base):
         make_heic(self.p("2024", "june", "trip.heic"))
         out = core.convert(core.scan([self.base]))
         self.assertTrue(out["converted"][0].endswith(os.path.join(
-            "HeicPal JPGs", "2024", "june", "trip.jpg")))
+            "JPG copies", "2024", "june", "trip.jpg")))
 
     def test_manifest_written_per_copy(self):
         make_heic(self.p("a.heic"))
         make_heic(self.p("b.heic"))
         core.convert(core.scan([self.base]))
-        mpath = self.p("HeicPal JPGs", core.MANIFEST_NAME)
+        mpath = self.p("JPG copies", core.MANIFEST_NAME)
         with open(mpath) as f:
             lines = f.read().splitlines()
         self.assertEqual(len(lines), 3)  # header + 2 copies
         header = json.loads(lines[0])
-        self.assertEqual(header["heicpal"], core.MANIFEST_VERSION)
+        self.assertEqual(header["photostojpg"], core.MANIFEST_VERSION)
         for line in lines[1:]:
             cp = json.loads(line)
             self.assertTrue(os.path.exists(cp["to"]))
@@ -218,7 +218,7 @@ class ConvertTests(Base):
         self.assertEqual(len(out2["converted"]), 1)
         self.assertTrue(out2["converted"][0].endswith("a2.jpg"))
         self.assertEqual(len(out2["already_done"]), 1)
-        with open(self.p("HeicPal JPGs", core.MANIFEST_NAME)) as f:
+        with open(self.p("JPG copies", core.MANIFEST_NAME)) as f:
             self.assertEqual(len(f.read().splitlines()), 3)  # 1 + 1 copies
 
     def test_deleted_copy_is_remade_on_second_run(self):
@@ -245,16 +245,16 @@ class ConvertTests(Base):
         self.assertTrue(out["cancelled"])
         self.assertLess(len(out["converted"]), 6)
         # every finished copy is in the manifest, so undo still works
-        undone = core.undo(self.p("HeicPal JPGs"))
+        undone = core.undo(self.p("JPG copies"))
         self.assertEqual(len(undone["removed"]), len(out["converted"]))
-        self.assertFalse(os.path.exists(self.p("HeicPal JPGs",
+        self.assertFalse(os.path.exists(self.p("JPG copies",
                                                core.MANIFEST_NAME)))
 
     def test_no_half_files_left_on_failure(self):
         with open(self.p("bad.heic"), "wb") as f:
             f.write(b"junk")
         core.convert(core.scan([self.base]))
-        outdir = self.p("HeicPal JPGs")
+        outdir = self.p("JPG copies")
         if os.path.exists(outdir):
             leftovers = [f for f in os.listdir(outdir)
                          if f.endswith(core._TMP_SUFFIX)]
@@ -273,13 +273,13 @@ class UndoTests(Base):
         for n in names:
             make_heic(self.p(n))
         core.convert(core.scan([self.base]))
-        return self.p("HeicPal JPGs")
+        return self.p("JPG copies")
 
-    def test_undo_removes_only_heicpal_copies(self):
+    def test_undo_removes_only_photostojpg_copies(self):
         outdir = self._converted()
         foreign = os.path.join(outdir, "my-own-edit.jpg")
         with open(foreign, "w") as f:
-            f.write("not heicpal's")
+            f.write("not photostojpg's")
         out = core.undo(outdir)
         self.assertEqual(len(out["removed"]), 2)
         self.assertTrue(os.path.exists(foreign))  # foreign file untouched

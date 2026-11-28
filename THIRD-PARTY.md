@@ -1,6 +1,6 @@
-# Third-party software in HeicPal
+# Third-party software in Photos to JPG
 
-HeicPal is built on these open-source projects. Exact versions shipped
+Photos to JPG is built on these open-source projects. Exact versions shipped
 in the Windows exe, pinned in `requirements.txt` and the release
 workflow:
 
@@ -19,7 +19,7 @@ come under permissive BSD / zlib / MIT / IJG licenses. Pillow source:
 ## Codec libraries bundled by the pillow-heif Windows wheel
 
 The pillow-heif 1.9.0 Windows wheel ships these compiled libraries,
-which end up inside HeicPal.exe (its own notice is
+which end up inside PhotosToJPG.exe (its own notice is
 `licenses/pillow-heif-bundled-LICENSES.txt`):
 
 | Library | Version | License | Corresponding source |
@@ -29,18 +29,18 @@ which end up inside HeicPal.exe (its own notice is
 | x265 | 4.3 | GPL v2 or later | <https://github.com/Multicorewareinc/x265/tree/4.3> |
 | MinGW-w64 runtime (libgcc, libstdc++, libwinpthread) | bundled | GPL-3.0 with the GCC runtime exception; MIT and BSD (libwinpthread) | <https://sourceforge.net/p/mingw-w64/mingw-w64/ci/master/tree/> |
 
-## Why HeicPal is GPL-3.0-or-later
+## Why Photos to JPG is GPL-3.0-or-later
 
 x265 comes under GPL v2 or later, and libheif and libde265 under LGPL
 v3. GPL v3 is the one GNU license version every component accepts for
-the combined binary, so HeicPal itself is licensed GPL-3.0-or-later
-(see `LICENSE`) and HeicPal.exe is distributed under GPL v3 terms. The
+the combined binary, so Photos to JPG itself is licensed GPL-3.0-or-later
+(see `LICENSE`) and PhotosToJPG.exe is distributed under GPL v3 terms. The
 GCC runtime exception covers the MinGW-w64 runtime DLLs.
 
 ## Getting the corresponding source
 
-HeicPal's own source is this repository. The exact library sources are
+Photos to JPG's own source is this repository. The exact library sources are
 linked per version in the table above. The codec libraries are linked
-as ordinary DLLs, not merged statically into HeicPal's own code, and
+as ordinary DLLs, not merged statically into Photos to JPG's own code, and
 their license texts ship in the zip next to the exe, as their licenses
 require.

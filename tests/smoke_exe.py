@@ -13,7 +13,7 @@ import urllib.request
 
 cmd = shlex.split(sys.argv[1], posix=(os.name != "nt"))
 base = os.path.realpath(tempfile.mkdtemp(prefix="smoke",
-                                         dir=os.environ.get("HEICPAL_TEST_TMP")))
+                                         dir=os.environ.get("PHOTOSTOJPG_TEST_TMP")))
 try:
     import pillow_heif
     from PIL import Image
@@ -33,13 +33,13 @@ try:
     out = subprocess.run(cmd + ["convert", os.path.join(base, "pics")],
                          capture_output=True, text=True, timeout=120)
     print(out.stdout, out.stderr)
-    jpg = os.path.join(base, "pics", "HeicPal JPGs", "one.jpg")
+    jpg = os.path.join(base, "pics", "JPG copies", "one.jpg")
     assert out.returncode == 0 and os.path.exists(jpg), "convert failed"
     with Image.open(jpg) as j:
         assert j.format == "JPEG" and j.size == (16, 16)
 
     out = subprocess.run(cmd + ["undo", "--output",
-                                os.path.join(base, "pics", "HeicPal JPGs")],
+                                os.path.join(base, "pics", "JPG copies")],
                          capture_output=True, text=True, timeout=120)
     print(out.stdout, out.stderr)
     assert out.returncode == 0 and not os.path.exists(jpg), "undo failed"
@@ -57,7 +57,7 @@ try:
             break
     assert url, "ui did not print its link"
     html = urllib.request.urlopen(url, timeout=15).read().decode()
-    assert "HeicPal" in html and "__TOKEN__" not in html
+    assert "Photos to JPG" in html and "__TOKEN__" not in html
     try:
         urllib.request.urlopen(url.split("?")[0], timeout=15)
         raise SystemExit("page opened without the key")

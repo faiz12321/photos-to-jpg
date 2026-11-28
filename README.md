@@ -1,6 +1,6 @@
-# HeicPal
+# Photos to JPG
 
-**iPhone photos, free at last.** HeicPal turns the `.heic` photos your
+**iPhone photos, free at last.** Photos to JPG turns the `.heic` photos your
 iPhone makes into ordinary `.jpg` copies that open everywhere - in
 forms, emails, print shops, photobook apps, and old programs.
 
@@ -10,24 +10,24 @@ ever uploaded anywhere.
 ## What it does
 
 1. You pick a folder (the one where your iPhone photos landed).
-2. HeicPal finds every `.heic` / `.heif` photo inside, including
+2. Photos to JPG finds every `.heic` / `.heif` photo inside, including
    subfolders.
 3. It makes a JPG copy of each one in a new folder called
-   **"HeicPal JPGs"** inside the folder you picked, keeping your
+   **"JPG copies"** inside the folder you picked, keeping your
    subfolder layout, each photo's original date, and its camera info.
-4. Your originals are **never** changed, moved or deleted. HeicPal only
+4. Your originals are **never** changed, moved or deleted. Photos to JPG only
    reads them.
 
-Changed your mind? **Undo** removes the copies HeicPal made - and only
+Changed your mind? **Undo** removes the copies Photos to JPG made - and only
 those. It checks each copy against its recorded fingerprint first, so a
-JPG you edited is left alone, and files that were never HeicPal's are
+JPG you edited is left alone, and files that were never Photos to JPG's are
 never touched.
 
 ## Get it (Windows)
 
-1. Download `HeicPal-windows.zip` from the latest release.
+1. Download `PhotosToJPG-windows.zip` from the latest release.
 2. Unzip it anywhere.
-3. Double-click `HeicPal.exe`. A small window opens in your browser -
+3. Double-click `PhotosToJPG.exe`. A small window opens in your browser -
    that window *is* the app, running only on your computer.
 
 No install, no account, no internet needed.
@@ -36,7 +36,7 @@ No install, no account, no internet needed.
 
 - Originals are only ever read, never written.
 - Existing files are never overwritten; a name clash gets " (2)" added.
-- Every copy HeicPal makes is listed in a small manifest file as it is
+- Every copy Photos to JPG makes is listed in a small manifest file as it is
   made, so even a power cut mid-run leaves a clean record. Undo follows
   that list and verifies each file before removing it.
 - OneDrive and Dropbox folders are skipped unless you tick the box.
@@ -47,7 +47,7 @@ No install, no account, no internet needed.
 ## Limits (the honest list)
 
 - **Windows SmartScreen may warn** on first run because the app is not
-  signed (signing certificates cost money; HeicPal is free). Check the
+  signed (signing certificates cost money; Photos to JPG is free). Check the
   SHA256 checksum in the zip against the release page if you want to be
   sure the file is the one built here.
 - Live Photos keep their still image; the little video part is not

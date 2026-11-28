@@ -1,4 +1,4 @@
-"""HeicPal window tests: the local page, its key, and the full
+"""Photos to JPG window tests: the local page, its key, and the full
 scan -> convert -> undo flow over HTTP."""
 
 import json
@@ -16,9 +16,9 @@ from PIL import Image
 
 pillow_heif.register_heif_opener()
 
-from heicpal import core, ui
+from photostojpg import core, ui
 
-TEST_TMP = os.environ.get("HEICPAL_TEST_TMP")
+TEST_TMP = os.environ.get("PHOTOSTOJPG_TEST_TMP")
 
 
 def make_heic(path, size=(24, 16), color=(200, 100, 50)):
@@ -75,7 +75,7 @@ class ServerBase(unittest.TestCase):
 
     def setUp(self):
         self.base = os.path.realpath(tempfile.mkdtemp(
-            prefix="heicpal-ui", dir=TEST_TMP))
+            prefix="photostojpg-ui", dir=TEST_TMP))
         self.httpd.last_scan = None
         self.httpd.job.update({"state": "idle", "done": 0, "total": 0,
                                "current": "", "result": None,
@@ -90,7 +90,7 @@ class GateTests(ServerBase):
     def test_page_loads_with_key(self):
         with self.get("/") as r:
             html = r.read().decode()
-        self.assertIn("HeicPal", html)
+        self.assertIn("Photos to JPG", html)
         self.assertNotIn("__TOKEN__", html)
 
     def test_every_route_403_without_key(self):
