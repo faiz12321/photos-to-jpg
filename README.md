@@ -76,6 +76,7 @@ No install, no account, no internet needed.
 
 ## License
 
-GPL-2.0 (see `LICENSE`). HeicPal is free software; the license is GPLv2
-because the Windows build bundles codec libraries that come under it -
-see `THIRD-PARTY.md` for the full picture.
+GPL-3.0-or-later (see `LICENSE`). The Windows build bundles codec
+libraries (LGPL v3 and GPL v2+) that make GPL v3 the one version every
+part accepts - see `THIRD-PARTY.md` for the exact versions, licenses,
+and where to get each library's source.
