@@ -32,6 +32,11 @@ never touched.
 
 No install, no account, no internet needed.
 
+Source code: the complete corresponding source of the exact build - this
+repository at the release tag plus the checksum-verified source of every
+library inside the exe - sits next to the Windows zip on the same release
+page as `PhotosToJPG-source-<version>.zip`, as the GPL requires.
+
 ## Safety rules, plainly
 
 - Originals are only ever read, never written.
@@ -78,5 +83,7 @@ No install, no account, no internet needed.
 
 GPL-3.0-or-later (see `LICENSE`). The Windows build bundles codec
 libraries (LGPL v3 and GPL v2+) that make GPL v3 the one version every
-part accepts - see `THIRD-PARTY.md` for the exact versions, licenses,
-and where to get each library's source.
+part accepts - see `THIRD-PARTY.md` for the exact versions and licenses.
+Each release attaches the complete corresponding source of the exact
+build as `PhotosToJPG-source-<version>.zip`; the URLs and SHA-256 sums
+behind it are in `sources.txt`.
