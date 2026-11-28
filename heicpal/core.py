@@ -312,9 +312,12 @@ def convert(res: ScanResult, progress=None, cancel=None) -> dict:
             finally:
                 if os.path.exists(tmp):
                     os.remove(tmp)
-            os.utime(dst, (time.time(), hf.mtime))  # keep the photo's date
             _start_manifest(output_dir)
             _append_copy(output_dir, hf.path, dst, sha, size)
+            try:
+                os.utime(dst, (time.time(), hf.mtime))  # keep the photo's date
+            except OSError:
+                pass  # best effort only; the copy is made and recorded
             made.append(dst)
         except Exception as e:
             failed.append({"path": hf.path, "error": str(e) or
