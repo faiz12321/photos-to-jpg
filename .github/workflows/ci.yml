@@ -8,7 +8,7 @@ jobs:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     env:
-      HEICPAL_TEST_TMP: ${{ github.workspace }}/tmp-tests
+      PHOTOSTOJPG_TEST_TMP: ${{ github.workspace }}/tmp-tests
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,7 +19,7 @@ jobs:
       - name: Prepare scratch folder
         shell: python
         run: |
-          import os; os.makedirs(os.environ["HEICPAL_TEST_TMP"], exist_ok=True)
+          import os; os.makedirs(os.environ["PHOTOSTOJPG_TEST_TMP"], exist_ok=True)
       - name: Unit, safety and window tests
         shell: bash
         run: |
@@ -34,35 +34,35 @@ jobs:
     needs: test
     runs-on: windows-latest
     env:
-      HEICPAL_TEST_TMP: ${{ github.workspace }}/tmp-tests
+      PHOTOSTOJPG_TEST_TMP: ${{ github.workspace }}/tmp-tests
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Build HeicPal.exe
+      - name: Build PhotosToJPG.exe
         run: |
           python -m pip install pyinstaller -r requirements.txt
-          pyinstaller --onefile --name HeicPal --exclude-module tkinter --add-data "heicpal/ui.html;heicpal" run.py
+          pyinstaller --onefile --name PhotosToJPG --exclude-module tkinter --add-data "photostojpg/ui.html;photostojpg" run.py
       - name: List what is inside the exe
         run: |
-          python -m PyInstaller.utils.cliutils.archive_viewer -l -r dist/HeicPal.exe
+          python -m PyInstaller.utils.cliutils.archive_viewer -l -r dist/PhotosToJPG.exe
       - name: Smoke test the exe
         shell: python
         run: |
           import os, subprocess, sys
-          os.makedirs(os.environ["HEICPAL_TEST_TMP"], exist_ok=True)
-          sys.exit(subprocess.call([sys.executable, "tests/smoke_exe.py", os.path.abspath(r"dist\HeicPal.exe")]))
+          os.makedirs(os.environ["PHOTOSTOJPG_TEST_TMP"], exist_ok=True)
+          sys.exit(subprocess.call([sys.executable, "tests/smoke_exe.py", os.path.abspath(r"dist\PhotosToJPG.exe")]))
       - name: Package
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path pkg | Out-Null
-          Copy-Item dist\HeicPal.exe pkg\
+          Copy-Item dist\PhotosToJPG.exe pkg\
           Copy-Item README.md, LICENSE, THIRD-PARTY.md pkg\
           Copy-Item licenses\*.txt pkg\
-          (Get-FileHash dist\HeicPal.exe -Algorithm SHA256).Hash | Out-File pkg\HeicPal.exe.sha256.txt -Encoding ascii
-          Compress-Archive -Path pkg\* -DestinationPath HeicPal-windows.zip
+          (Get-FileHash dist\PhotosToJPG.exe -Algorithm SHA256).Hash | Out-File pkg\PhotosToJPG.exe.sha256.txt -Encoding ascii
+          Compress-Archive -Path pkg\* -DestinationPath PhotosToJPG-windows.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: HeicPal-windows
-          path: HeicPal-windows.zip
+          name: PhotosToJPG-windows
+          path: PhotosToJPG-windows.zip
