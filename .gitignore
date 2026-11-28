@@ -1,0 +1,7 @@
+*.pyc
+__pycache__/
+dist/
+build/
+*.spec
+tmp-tests/
+*.zip

@@ -1,0 +1,81 @@
+# HeicPal
+
+**iPhone photos, free at last.** HeicPal turns the `.heic` photos your
+iPhone makes into ordinary `.jpg` copies that open everywhere - in
+forms, emails, print shops, photobook apps, and old programs.
+
+Free, open source, and it works only on your own computer. Nothing is
+ever uploaded anywhere.
+
+## What it does
+
+1. You pick a folder (the one where your iPhone photos landed).
+2. HeicPal finds every `.heic` / `.heif` photo inside, including
+   subfolders.
+3. It makes a JPG copy of each one in a new folder called
+   **"HeicPal JPGs"** inside the folder you picked, keeping your
+   subfolder layout, each photo's original date, and its camera info.
+4. Your originals are **never** changed, moved or deleted. HeicPal only
+   reads them.
+
+Changed your mind? **Undo** removes the copies HeicPal made - and only
+those. It checks each copy against its recorded fingerprint first, so a
+JPG you edited is left alone, and files that were never HeicPal's are
+never touched.
+
+## Get it (Windows)
+
+1. Download `HeicPal-windows.zip` from the latest release.
+2. Unzip it anywhere.
+3. Double-click `HeicPal.exe`. A small window opens in your browser -
+   that window *is* the app, running only on your computer.
+
+No install, no account, no internet needed.
+
+## Safety rules, plainly
+
+- Originals are only ever read, never written.
+- Existing files are never overwritten; a name clash gets " (2)" added.
+- Every copy HeicPal makes is listed in a small manifest file as it is
+  made, so even a power cut mid-run leaves a clean record. Undo follows
+  that list and verifies each file before removing it.
+- OneDrive and Dropbox folders are skipped unless you tick the box.
+- Shortcuts/links are skipped.
+- Running it again later only converts the new photos; ones that
+  already have a copy are skipped.
+
+## Limits (the honest list)
+
+- **Windows SmartScreen may warn** on first run because the app is not
+  signed (signing certificates cost money; HeicPal is free). Check the
+  SHA256 checksum in the zip against the release page if you want to be
+  sure the file is the one built here.
+- Live Photos keep their still image; the little video part is not
+  copied. Videos (`.mov`) are not touched at all.
+- HDR photos are converted to ordinary JPG brightness; very new iPhone
+  HDR shots can look a little flatter than on the phone screen.
+- A big batch (thousands of photos) takes a while - roughly a few
+  photos per second. The progress bar shows where it is, and Stop
+  leaves everything already made in a clean, undoable state.
+- JPEG copies are made at high quality (92). That is plenty for
+  printing and sharing, but a JPG is never as small as the HEIC it came
+  from - expect the copies to take more disk space.
+- The copies keep each photo's EXIF details (date, camera). Whatever
+  the HEIC didn't carry can't be kept.
+
+## For the curious
+
+- Written in Python with Pillow and pillow-heif.
+- The app window is a tiny local web page served on 127.0.0.1 with a
+  fresh random key each start; without the key every page answers 403,
+  so no other program or tab can drive it.
+- Command line: `python run.py scan <folder>`, `convert <folder>`,
+  `undo --output <dir>`, or just `python run.py` for the window.
+- Tests: `python -m unittest discover -s tests -v` (Windows and Ubuntu
+  in CI), plus a smoke test that exercises the real exe.
+
+## License
+
+GPL-2.0 (see `LICENSE`). HeicPal is free software; the license is GPLv2
+because the Windows build bundles codec libraries that come under it -
+see `THIRD-PARTY.md` for the full picture.

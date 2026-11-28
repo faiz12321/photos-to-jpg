@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeicPal</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 16px 64px;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(52, 211, 153, .12), transparent 60%),
+      radial-gradient(700px 420px at -10% 30%, rgba(34, 211, 238, .10), transparent 60%),
+      #05070f;
+    color: #e6f1ff;
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 19px; line-height: 1.5;
+  }
+  main { max-width: 680px; margin: 0 auto; }
+  h1 {
+    font-size: 36px; margin: 0 0 4px; letter-spacing: .12em;
+    text-transform: uppercase; font-weight: 700;
+    background: linear-gradient(90deg, #34d399, #22d3ee);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .tag { color: #34d399; margin: 0 0 24px; letter-spacing: .02em; }
+  .card {
+    background: rgba(13, 20, 32, .82); border: 1px solid #1e3a3a; border-radius: 16px;
+    padding: 16px; margin: 0 0 16px;
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, .04), 0 12px 32px rgba(0, 0, 0, .45);
+  }
+  label { display: block; font-size: 16px; color: #8fa3bf; margin: 0 0 6px; }
+  textarea {
+    width: 100%; font-size: 18px; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid #1e3a4a; background: #0a0f1a; color: #e6f1ff;
+    font-family: inherit; resize: vertical;
+  }
+  textarea:focus {
+    outline: none; border-color: #34d399;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, .25);
+  }
+  button {
+    font-family: inherit; font-size: 18px; cursor: pointer;
+    border-radius: 10px; border: 1px solid #34d399;
+    background: transparent; color: #6ee7b7; padding: 10px 18px; margin-top: 12px;
+    transition: box-shadow .15s ease, background .15s ease;
+  }
+  button:hover:not(:disabled) { box-shadow: 0 0 16px rgba(52, 211, 153, .35); }
+  button.primary {
+    background: linear-gradient(90deg, #34d399, #22d3ee); color: #04121a;
+    border-color: transparent; font-weight: 700; letter-spacing: .02em;
+    box-shadow: 0 0 18px rgba(52, 211, 153, .35);
+  }
+  button.danger { border-color: #fb7185; color: #fda4af; }
+  button.danger:hover:not(:disabled) { box-shadow: 0 0 16px rgba(251, 113, 133, .35); }
+  button:disabled { opacity: .5; cursor: default; }
+  .status { margin: 16px 0; white-space: pre-wrap; word-break: break-all; }
+  .status.err { color: #fda4af; }
+  .ok { color: #6ee7b7; }
+  .warn {
+    border-left: 4px solid #34d399; padding: 8px 12px; margin: 0 0 16px;
+    background: rgba(52, 211, 153, .08); border-radius: 8px; font-size: 16px;
+  }
+  .bar-wrap {
+    height: 14px; border-radius: 7px; background: #0a0f1a;
+    border: 1px solid #1e3a4a; overflow: hidden; margin: 12px 0 4px;
+  }
+  .bar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #34d399, #22d3ee);
+    box-shadow: 0 0 12px rgba(52, 211, 153, .55);
+    transition: width .2s ease;
+  }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .thumbs img {
+    width: 96px; height: 96px; object-fit: cover; border-radius: 10px;
+    background: #05070f; border: 1px solid #1e3a4a;
+  }
+  .note { font-size: 15px; color: #8fa3bf; }
+  .hidden { display: none; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 10px;
+           font-size: 16px; color: #8fa3bf; }
+  .check input { width: 18px; height: 18px; accent-color: #34d399; }
+  footer { margin-top: 40px; font-size: 14px; color: #5c7089; }
+</style>
+</head>
+<body>
+<main>
+  <h1>HeicPal</h1>
+  <p class="tag">iPhone photos, free at last. HEIC in, JPG out.</p>
+
+  <div class="card">
+    <label for="folders">Which folder holds your iPhone photos? (one per line)</label>
+    <textarea id="folders" rows="2" placeholder="C:\Users\you\Pictures\iPhone import"></textarea>
+    <div class="check">
+      <input type="checkbox" id="cloud">
+      <label for="cloud" style="margin:0">Also look inside OneDrive / Dropbox folders</label>
+    </div>
+    <button id="find" class="primary">Find HEIC photos</button>
+  </div>
+
+  <div id="found" class="card hidden">
+    <div id="foundText" class="status"></div>
+    <div id="thumbs" class="thumbs"></div>
+    <button id="convert" class="primary">Make JPG copies</button>
+    <div id="running" class="hidden">
+      <div class="bar-wrap"><div id="bar" class="bar"></div></div>
+      <div id="prog" class="note">starting...</div>
+      <button id="cancel" class="danger">Stop</button>
+    </div>
+    <div id="done" class="status hidden"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:20px;margin:0 0 6px">Changed your mind?</h2>
+    <p class="note">Undo removes only the JPG copies HeicPal itself made
+      (it checks each one first). Your originals were never touched anyway.</p>
+    <label for="undoDir">HeicPal output folder</label>
+    <textarea id="undoDir" rows="1" placeholder="C:\Users\you\Pictures\iPhone import\HeicPal JPGs"></textarea>
+    <button id="undo" class="danger">Undo - remove HeicPal's copies</button>
+    <div id="undoStatus" class="status hidden"></div>
+  </div>
+
+  <div class="warn">
+    HeicPal works only on this computer. Nothing is uploaded anywhere,
+    and your original photos are never changed, moved or deleted.
+  </div>
+
+  <footer>HeicPal - free and open source. JPG copies land in a new
+    "HeicPal JPGs" folder; nothing already there is ever overwritten.</footer>
+</main>
+<script>
+const KEY = "__TOKEN__";
+const $ = id => document.getElementById(id);
+let pollTimer = null;
+
+function api(path, opts) {
+  const sep = path.includes("?") ? "&" : "?";
+  return fetch(path + sep + "key=" + encodeURIComponent(KEY), opts)
+    .then(async r => {
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || ("error " + r.status));
+      return data;
+    });
+}
+
+function say(el, text, isErr) {
+  el.classList.remove("hidden");
+  el.classList.toggle("err", !!isErr);
+  el.textContent = text;
+}
+
+$("find").onclick = () => {
+  const folders = $("folders").value;
+  $("find").disabled = true;
+  $("found").classList.add("hidden");
+  api("/api/scan?folders=" + encodeURIComponent(folders) +
+      "&cloud=" + ($("cloud").checked ? "1" : "0"))
+    .then(res => {
+      if (!res.count) {
+        alert("No HEIC photos found in that folder.");
+        return;
+      }
+      const mb = (res.total_bytes / 1e6).toFixed(0);
+      let text = "Found " + res.count + " HEIC photos (" + mb + " MB).\n" +
+        "JPG copies will go to:\n" + res.output_dirs.join("\n");
+      if (res.cloud_skipped)
+        text += "\n(skipped " + res.cloud_skipped + " cloud-synced folders)";
+      if (res.links_skipped)
+        text += "\n(skipped " + res.links_skipped + " links/shortcuts)";
+      say($("foundText"), text);
+      $("thumbs").innerHTML = "";
+      res.sample.forEach(p => {
+        const img = document.createElement("img");
+        img.src = "/thumb?p=" + encodeURIComponent(p) +
+                  "&key=" + encodeURIComponent(KEY);
+        img.alt = p;
+        $("thumbs").appendChild(img);
+      });
+      $("found").classList.remove("hidden");
+      $("done").classList.add("hidden");
+      $("running").classList.add("hidden");
+      $("convert").classList.remove("hidden");
+    })
+    .catch(e => alert(e.message))
+    .finally(() => { $("find").disabled = false; });
+};
+
+$("convert").onclick = () => {
+  api("/api/convert", {method: "POST", body: "{}"})
+    .then(() => {
+      $("convert").classList.add("hidden");
+      $("done").classList.add("hidden");
+      $("running").classList.remove("hidden");
+      pollTimer = setInterval(poll, 400);
+      poll();
+    })
+    .catch(e => alert(e.message));
+};
+
+$("cancel").onclick = () => {
+  api("/api/cancel", {method: "POST", body: "{}"}).catch(() => {});
+};
+
+function poll() {
+  api("/api/progress").then(job => {
+    const pct = job.total ? Math.round(100 * job.done / job.total) : 0;
+    $("bar").style.width = pct + "%";
+    $("prog").textContent = job.done + " / " + job.total +
+      (job.current ? "  -  " + job.current : "");
+    if (job.state !== "running") {
+      clearInterval(pollTimer);
+      $("running").classList.add("hidden");
+      showDone(job);
+    }
+  }).catch(() => {});
+}
+
+function showDone(job) {
+  if (job.error) {
+    say($("done"), "Something went wrong: " + job.error, true);
+    return;
+  }
+  const r = job.result || {};
+  let text;
+  if (r.cancelled)
+    text = "Stopped. Made " + r.converted.length + " JPG copies before stopping.";
+  else
+    text = "Done! Made " + r.converted.length + " JPG copies.";
+  if (r.output_dirs && r.output_dirs.length) {
+    text += "\nThey are in:\n" + r.output_dirs.join("\n");
+    $("undoDir").value = r.output_dirs[0];
+  }
+  if (r.already_done && r.already_done.length)
+    text += "\n" + r.already_done.length + " already had copies from an earlier run.";
+  if (r.failed && r.failed.length) {
+    text += "\n\nCould not convert " + r.failed.length +
+      " (left alone):";
+    r.failed.slice(0, 10).forEach(f => {
+      text += "\n  " + f.path + " (" + f.error + ")";
+    });
+    if (r.failed.length > 10) text += "\n  ...";
+  }
+  text += "\n\nYour originals were not touched.";
+  say($("done"), text);
+}
+
+$("undo").onclick = () => {
+  const output = $("undoDir").value.trim();
+  if (!output) { alert("Paste the HeicPal output folder first."); return; }
+  if (!confirm("Remove the JPG copies HeicPal made in\n" + output +
+    "\n\nOnly HeicPal's own verified copies are removed. Continue?"))
+    return;
+  $("undo").disabled = true;
+  api("/api/undo", {method: "POST",
+                    body: JSON.stringify({output: output})})
+    .then(res => {
+      let text = "Removed " + res.removed.length + " copies.";
+      if (res.left_changed.length)
+        text += "\nLeft alone (changed since HeicPal made them): " +
+          res.left_changed.length;
+      if (res.already_missing.length)
+        text += "\n" + res.already_missing.length + " were already gone.";
+      say($("undoStatus"), text);
+    })
+    .catch(e => say($("undoStatus"), e.message, true))
+    .finally(() => { $("undo").disabled = false; });
+};
+</script>
+</body>
+</html>
