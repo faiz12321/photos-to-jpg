@@ -10,6 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unpack bundle
         run: |
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name tree.b64 -exec rm -rf {} +
           base64 -d tree.b64 > tree.tar.gz
           tar xzf tree.tar.gz --exclude='.github' --exclude='./.github'
           rm -f tree.b64 tree.tar.gz
@@ -18,5 +19,5 @@ jobs:
           git config user.name "faiz12321"
           git config user.email "faiz12321@users.noreply.github.com"
           git add -A
-          git commit -m "Rename to Photos to JPG"
+          git commit -m "Rename to Photos to JPG (replace tree)"
           git push
