@@ -25,6 +25,8 @@ never touched.
 
 ## Get it (Windows)
 
+This software is provided 'as is', without warranty, to the extent permitted by applicable law. See the included LICENSE for the disclaimer of warranty and limitation of liability. This notice does not limit any rights that cannot be waived under applicable law.
+
 1. Download `PhotosToJPG-windows.zip` from the latest release.
 2. Unzip it anywhere.
 3. Double-click `PhotosToJPG.exe`. A small window opens in your browser -
